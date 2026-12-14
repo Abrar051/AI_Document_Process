@@ -10,3 +10,4 @@ data/uploads/*
 !data/uploads/.gitkeep
 data/*.db
 *.log
+repos
