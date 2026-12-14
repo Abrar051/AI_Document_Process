@@ -1,0 +1,11 @@
+{
+  "document_count": 0,
+  "labeled_document_count": 0,
+  "processed": 0,
+  "failed": 0,
+  "elapsed_seconds": 0,
+  "field_accuracy": {},
+  "mean_processing_seconds": 0.0,
+  "success_rate": 0.0,
+  "failure_rate": 0.0
+}
