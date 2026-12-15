@@ -10,8 +10,13 @@ class PdfProcessingError(Exception):
     pass
 
 
-def extract_pdf(path: str | Path, max_pages: int = 1000, progress: Callable[[int, int], None] | None = None) -> tuple[str, int, dict[str, int]]:
-    """Extract text page-by-page, OCRing pages with no text layer."""
+def extract_pdf(
+    path: str | Path,
+    max_pages: int = 1000,
+    progress: Callable[[int, int], None] | None = None,
+    skip_ocr: bool = False,
+) -> tuple[str, int, dict[str, int]]:
+    """Extract text page-by-page, OCRing pages with no text layer unless skip_ocr is set."""
     chunks: list[str] = []
     digital_pages = 0
     ocr_pages = 0
@@ -27,8 +32,9 @@ def extract_pdf(path: str | Path, max_pages: int = 1000, progress: Callable[[int
                     digital_pages += 1
                 else:
                     ocr_pages += 1
-                    pixmap = page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
-                    text = ocr_image(pixmap.tobytes("png"))
+                    if not skip_ocr:
+                        pixmap = page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
+                        text = ocr_image(pixmap.tobytes("png"))
                 if text:
                     chunks.append(f"[Page {index + 1}]\n{text}")
                 if progress:

@@ -15,20 +15,23 @@ class OpenAICompatibleProvider(LLMProvider):
         self.timeout = timeout
 
     def complete_json(self, prompt: str) -> dict[str, Any]:
+        return self._chat_json(prompt)
+
+    def _chat_json(self, content: Any, timeout: float | None = None) -> dict[str, Any]:
         response = httpx.post(
             f"{self.base_url}/chat/completions",
             headers={"Authorization": f"Bearer {self.api_key}"},
             json={
                 "model": self.model,
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": [{"role": "user", "content": content}],
                 "response_format": {"type": "json_object"},
                 "temperature": 0,
             },
-            timeout=self.timeout,
+            timeout=timeout or self.timeout,
         )
         response.raise_for_status()
-        content = response.json()["choices"][0]["message"]["content"]
-        return _parse_json(content)
+        message_content = response.json()["choices"][0]["message"]["content"]
+        return _parse_json(message_content)
 
 
 def _parse_json(content: str) -> dict[str, Any]:

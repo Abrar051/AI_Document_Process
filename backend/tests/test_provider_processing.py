@@ -131,7 +131,7 @@ def test_own_mode_without_key_uses_platform_key_and_quota(tmp_path, monkeypatch)
         spec = factory.specs[-1]
         assert spec.api_key == "sk-test-builtin-1234"
         assert spec.base_url == "https://api.deepseek.com"
-        assert spec.model == "deepseek-chat"
+        assert spec.model == "deepseek-flash"
         user_id = client.get("/api/v1/auth/me").json()["id"]
         assert client.app.state.rate_limiter.usage(user_id)["daily_used"] == 1
 

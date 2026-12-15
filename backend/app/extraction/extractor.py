@@ -2,8 +2,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from backend.app.extraction.prompts import build_extraction_prompt
-from backend.app.extraction.providers.base import LLMProvider
+from backend.app.extraction.prompts import build_attachment_prompt, build_extraction_prompt
+from backend.app.extraction.providers.base import DocumentAttachment, LLMProvider
 from backend.app.extraction.providers.registry import get_provider
 from backend.app.models.schemas import Invoice
 
@@ -12,12 +12,20 @@ class ExtractionError(RuntimeError):
     pass
 
 
-def extract_invoice(text: str, provider: LLMProvider | None = None) -> Invoice:
+def extract_invoice(
+    text: str,
+    provider: LLMProvider | None = None,
+    attachment: DocumentAttachment | None = None,
+) -> Invoice:
     provider = provider or get_provider()
-    if not text.strip():
+    uses_attachment = attachment is not None and getattr(provider, "supports_attachments", False)
+    if not uses_attachment and not text.strip():
         return Invoice()
     try:
-        result: dict[str, Any] = provider.complete_json(build_extraction_prompt(text))
+        if uses_attachment and attachment is not None:
+            result: dict[str, Any] = provider.complete_json_with_attachment(build_attachment_prompt(), attachment)
+        else:
+            result = provider.complete_json(build_extraction_prompt(text))
         payload = result.get("invoice", result)
         invoice = Invoice.model_validate(payload)
         _set_default_sources(invoice)

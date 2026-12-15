@@ -1,9 +1,11 @@
 import asyncio
+from pathlib import Path
 from typing import Any
 
 from backend.app.config import Settings
 from backend.app.db.repository import DocumentRepository
 from backend.app.extraction.extractor import extract_invoice
+from backend.app.extraction.providers.base import DocumentAttachment
 from backend.app.extraction.providers.mock import MockProvider
 from backend.app.models.schemas import JobStatus
 from backend.app.processing.pipeline import process_document
@@ -59,10 +61,24 @@ class DocumentQueue:
                 return
 
             self.repository.update_any(document_id, {"status": JobStatus.processing.value, "error": None})
-            content = process_document(path, filename, max_pdf_pages=self.settings.max_pdf_pages)
-            if content.text.strip():
+            provider_name = self.provider_service.selected_provider_name(owner_id)
+            use_attachment = provider_name == "deepseek"
+            content = process_document(
+                path,
+                filename,
+                max_pdf_pages=self.settings.max_pdf_pages,
+                skip_ocr=use_attachment,
+            )
+            attachment = None
+            if use_attachment and Path(path).is_file():
+                attachment = DocumentAttachment(
+                    filename=filename,
+                    content_type=existing.get("content_type") or "application/octet-stream",
+                    data=Path(path).read_bytes(),
+                )
+            if content.text.strip() or attachment is not None:
                 prepared = self.provider_service.prepare(owner_id)
-                invoice = extract_invoice(content.text, provider=prepared.provider)
+                invoice = extract_invoice(content.text, provider=prepared.provider, attachment=attachment)
             else:
                 invoice = extract_invoice(content.text, provider=MockProvider())
             duplicate_hash = invoice_duplicate_key(invoice)

@@ -98,7 +98,7 @@ Backend variables are documented in `.env.example`. The main ones are:
 | `APP_ENCRYPTION_KEY` | Fernet key used to encrypt user provider keys. Required. |
 | `DEEPSEEK_API_KEY` | Platform built-in DeepSeek key. |
 | `DEEPSEEK_BASE_URL` | DeepSeek API base URL. |
-| `DEEPSEEK_MODEL` | DeepSeek model name. |
+| `DEEPSEEK_MODEL` | DeepSeek model name. Defaults to `deepseek-flash` (vision-capable). |
 | `BUILTIN_DAILY_LIMIT` | Built-in extractions per user per day. Default 3. |
 | `BUILTIN_PER_MINUTE_LIMIT` | Built-in extractions per user per minute. Default 2. |
 | `SESSION_COOKIE_NAME` | Session cookie name. Default `di_session`. |
